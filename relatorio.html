@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Qualidade — dados_teste.csv</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #333; line-height: 1.5; }
+
+        header { background: #1e3a5f; color: white; padding: 24px 32px; }
+        header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+        header p { opacity: 0.75; font-size: 0.88rem; }
+
+        .container { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
+
+        /* Cards de resumo */
+        .cards { display: flex; gap: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+        .card {
+            background: white; border-radius: 8px; padding: 18px 22px;
+            flex: 1; min-width: 140px; text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.07); border-top: 4px solid #ccc;
+        }
+        .card.azul   { border-color: #1e3a5f; }
+        .card.vermelho { border-color: #e74c3c; }
+        .card.laranja  { border-color: #e67e22; }
+        .card.roxo     { border-color: #8e44ad; }
+        .card.amarelo  { border-color: #f39c12; }
+        .card .numero { display: block; font-size: 2rem; font-weight: 700; color: #1e3a5f; }
+        .card .label  { font-size: 0.8rem; color: #777; margin-top: 4px; display: block; }
+
+        /* Seções */
+        .secao {
+            background: white; border-radius: 8px; padding: 22px 24px;
+            margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+        }
+        .secao h2 { font-size: 1rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: #1e3a5f; }
+
+        .badge {
+            display: inline-block; border-radius: 12px;
+            padding: 2px 10px; font-size: 0.75rem; font-weight: 600; color: white;
+        }
+        .badge-vermelho { background: #e74c3c; }
+        .badge-laranja  { background: #e67e22; }
+        .badge-roxo     { background: #8e44ad; }
+        .badge-amarelo  { background: #c9900d; }
+        .badge-cinza    { background: #95a5a6; }
+
+        /* Lista de problemas */
+        .lista-problemas { list-style: none; }
+        .lista-problemas li {
+            padding: 9px 14px; border-left: 4px solid #ccc; margin-bottom: 8px;
+            background: #fafafa; border-radius: 0 6px 6px 0; font-size: 0.88rem;
+        }
+        .lista-problemas li.nulo      { border-color: #e74c3c; background: #fff8f8; }
+        .lista-problemas li.outlier   { border-color: #e67e22; background: #fffaf5; }
+        .lista-problemas li.duplicata { border-color: #8e44ad; background: #fdf8ff; }
+        .lista-problemas li.tipo_misto { border-color: #f39c12; background: #fffdf0; }
+        .lista-problemas li strong { font-weight: 600; }
+
+        .sem-problemas { color: #27ae60; font-size: 0.88rem; font-style: italic; }
+
+        /* Tabela */
+        .tabela-wrapper { overflow-x: auto; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        th {
+            background: #1e3a5f; color: white; padding: 10px 14px;
+            text-align: left; white-space: nowrap; position: sticky; top: 0;
+        }
+        td { padding: 8px 14px; border-bottom: 1px solid #eee; white-space: nowrap; }
+        tr:nth-child(even) td { background: #fafbfd; }
+        tr:hover td { background: #eef2ff !important; }
+
+        td.nulo      { background: #fde8e8 !important; color: #c0392b; font-style: italic; }
+        td.outlier   { background: #fdebd0 !important; color: #a04000; font-weight: 700; }
+        td.duplicata { background: #f3e8fd !important; color: #6c3483; }
+        td.tipo_misto { background: #fef9e7 !important; color: #7d6608; font-weight: 700; }
+
+        /* Legenda */
+        .legenda { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.82rem; }
+        .legenda-item { display: flex; align-items: center; gap: 6px; }
+        .legenda-cor {
+            width: 14px; height: 14px; border-radius: 3px;
+            display: inline-block; border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        footer { text-align: center; padding: 20px; color: #aaa; font-size: 0.78rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Relatório de Qualidade de Dados</h1>
+    <p>Arquivo: <strong>dados_teste.csv</strong> &nbsp;&bull;&nbsp; Análise: 27/05/2026 19:37:31</p>
+</header>
+
+<div class="container">
+
+    <!-- Cards de resumo -->
+    <div class="cards">
+        <div class="card azul">
+            <span class="numero">20</span>
+            <span class="label">Linhas analisadas</span>
+        </div>
+        <div class="card azul">
+            <span class="numero">9</span>
+            <span class="label">Colunas</span>
+        </div>
+        <div class="card vermelho">
+            <span class="numero">9</span>
+            <span class="label">Células nulas</span>
+        </div>
+        <div class="card laranja">
+            <span class="numero">2</span>
+            <span class="label">Colunas com outliers</span>
+        </div>
+        <div class="card roxo">
+            <span class="numero">4</span>
+            <span class="label">Linhas duplicadas</span>
+        </div>
+        <div class="card amarelo">
+            <span class="numero">1</span>
+            <span class="label">Tipos misturados</span>
+        </div>
+    </div>
+
+    <!-- Nulos -->
+    <div class="secao">
+        <h2>
+            Valores Nulos
+            <span class="badge badge-vermelho">
+                4 coluna(s)
+            </span>
+        </h2>
+        
+        <ul class="lista-problemas">
+            
+            <li class="nulo">
+                <strong>quantidade</strong>: 2 valor(es) nulo(s)
+            </li>
+            
+            <li class="nulo">
+                <strong>preco_unitario</strong>: 1 valor(es) nulo(s)
+            </li>
+            
+            <li class="nulo">
+                <strong>total</strong>: 4 valor(es) nulo(s)
+            </li>
+            
+            <li class="nulo">
+                <strong>vendedor</strong>: 2 valor(es) nulo(s)
+            </li>
+            
+        </ul>
+        
+    </div>
+
+    <!-- Outliers -->
+    <div class="secao">
+        <h2>
+            Outliers — Método IQR (1.5×)
+            <span class="badge badge-laranja">
+                2 coluna(s)
+            </span>
+        </h2>
+        
+        <ul class="lista-problemas">
+            
+            <li class="outlier">
+                <strong>preco_unitario</strong>: 3 outlier(s)
+                &nbsp;&bull;&nbsp; Faixa esperada: [-263.75, 510.25]
+                &nbsp;&bull;&nbsp; Valores encontrados: 9999.99, 750.0, 9999.99
+                &nbsp;&bull;&nbsp; Linhas (índice): 6, 9, 15
+            </li>
+            
+            <li class="outlier">
+                <strong>total</strong>: 2 outlier(s)
+                &nbsp;&bull;&nbsp; Faixa esperada: [-395.62, 1109.38]
+                &nbsp;&bull;&nbsp; Valores encontrados: 9999.99, 9999.99
+                &nbsp;&bull;&nbsp; Linhas (índice): 6, 15
+            </li>
+            
+        </ul>
+        
+    </div>
+
+    <!-- Duplicatas -->
+    <div class="secao">
+        <h2>
+            Linhas Duplicadas
+            <span class="badge badge-roxo">
+                4 linha(s)
+            </span>
+        </h2>
+        
+        <ul class="lista-problemas">
+            <li class="duplicata">
+                <strong>4</strong> linhas duplicadas encontradas
+                &nbsp;&bull;&nbsp; Índices: 2, 6, 8, 15
+            </li>
+        </ul>
+        
+    </div>
+
+    <!-- Tipos misturados -->
+    <div class="secao">
+        <h2>
+            Tipos Misturados
+            <span class="badge badge-amarelo">
+                1 coluna(s)
+            </span>
+        </h2>
+        
+        <ul class="lista-problemas">
+            
+            <li class="tipo_misto">
+                <strong>quantidade</strong>: 1 valor(es) não numérico(s)
+                &nbsp;&bull;&nbsp; Valores: dez
+                &nbsp;&bull;&nbsp; Linhas (índice): 10
+            </li>
+            
+        </ul>
+        
+    </div>
+
+    <!-- Tabela de dados -->
+    <div class="secao">
+        <h2>Visualização dos Dados</h2>
+        <div class="legenda">
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fde8e8"></span> Valor nulo
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fdebd0"></span> Outlier
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#f3e8fd"></span> Duplicata
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fef9e7"></span> Tipo misturado
+            </span>
+        </div>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>id</th><th>data</th><th>produto</th><th>categoria</th><th>quantidade</th><th>preco_unitario</th><th>total</th><th>vendedor</th><th>regiao</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr>
+                        <td>0</td>
+                        
+                        
+                        <td class="">1</td>
+                        
+                        
+                        <td class="">2024-01-05</td>
+                        
+                        
+                        <td class="">Mouse</td>
+                        
+                        
+                        <td class="">Periféricos</td>
+                        
+                        
+                        <td class="">3</td>
+                        
+                        
+                        <td class="">85.0</td>
+                        
+                        
+                        <td class="">255.0</td>
+                        
+                        
+                        <td class="">Ana Silva</td>
+                        
+                        
+                        <td class="">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>1</td>
+                        
+                        
+                        <td class="">2</td>
+                        
+                        
+                        <td class="">2024-01-06</td>
+                        
+                        
+                        <td class="">Teclado</td>
+                        
+                        
+                        <td class="">Periféricos</td>
+                        
+                        
+                        <td class="">2</td>
+                        
+                        
+                        <td class="">150.0</td>
+                        
+                        
+                        <td class="">300.0</td>
+                        
+                        
+                        <td class="">Carlos Santos</td>
+                        
+                        
+                        <td class="">Sul</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>2</td>
+                        
+                        
+                        <td class="duplicata">3</td>
+                        
+                        
+                        <td class="duplicata">2024-01-07</td>
+                        
+                        
+                        <td class="duplicata">Headset</td>
+                        
+                        
+                        <td class="duplicata">Periféricos</td>
+                        
+                        
+                        <td class="duplicata">1</td>
+                        
+                        
+                        <td class="duplicata">220.0</td>
+                        
+                        
+                        <td class="duplicata">220.0</td>
+                        
+                        
+                        <td class="duplicata">Ana Silva</td>
+                        
+                        
+                        <td class="duplicata">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>3</td>
+                        
+                        
+                        <td class="">4</td>
+                        
+                        
+                        <td class="">2024-01-08</td>
+                        
+                        
+                        <td class="">Webcam</td>
+                        
+                        
+                        <td class="">Periféricos</td>
+                        
+                        
+                        <td class="">4</td>
+                        
+                        
+                        <td class="">120.0</td>
+                        
+                        
+                        <td class="">480.0</td>
+                        
+                        
+                        <td class="">Maria Costa</td>
+                        
+                        
+                        <td class="">Norte</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>4</td>
+                        
+                        
+                        <td class="">5</td>
+                        
+                        
+                        <td class="">2024-01-09</td>
+                        
+                        
+                        <td class="">Mouse Pad</td>
+                        
+                        
+                        <td class="">Acessórios</td>
+                        
+                        
+                        <td class="">5</td>
+                        
+                        
+                        <td class="">35.0</td>
+                        
+                        
+                        <td class="">175.0</td>
+                        
+                        
+                        <td class="">Pedro Lima</td>
+                        
+                        
+                        <td class="">Nordeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>5</td>
+                        
+                        
+                        <td class="">6</td>
+                        
+                        
+                        <td class="">2024-01-10</td>
+                        
+                        
+                        <td class="">Pen Drive</td>
+                        
+                        
+                        <td class="">Acessórios</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">25.0</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">Carlos Santos</td>
+                        
+                        
+                        <td class="">Sul</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>6</td>
+                        
+                        
+                        <td class="duplicata">7</td>
+                        
+                        
+                        <td class="duplicata">2024-01-11</td>
+                        
+                        
+                        <td class="duplicata">Monitor</td>
+                        
+                        
+                        <td class="duplicata">Eletrônicos</td>
+                        
+                        
+                        <td class="duplicata">1</td>
+                        
+                        
+                        <td class="outlier">9999.99</td>
+                        
+                        
+                        <td class="outlier">9999.99</td>
+                        
+                        
+                        <td class="duplicata">Ana Silva</td>
+                        
+                        
+                        <td class="duplicata">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>7</td>
+                        
+                        
+                        <td class="">8</td>
+                        
+                        
+                        <td class="">2024-01-12</td>
+                        
+                        
+                        <td class="">SSD 480GB</td>
+                        
+                        
+                        <td class="">Armazenamento</td>
+                        
+                        
+                        <td class="">3</td>
+                        
+                        
+                        <td class="">180.0</td>
+                        
+                        
+                        <td class="">540.0</td>
+                        
+                        
+                        <td class="">Maria Costa</td>
+                        
+                        
+                        <td class="">Norte</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>8</td>
+                        
+                        
+                        <td class="duplicata">3</td>
+                        
+                        
+                        <td class="duplicata">2024-01-07</td>
+                        
+                        
+                        <td class="duplicata">Headset</td>
+                        
+                        
+                        <td class="duplicata">Periféricos</td>
+                        
+                        
+                        <td class="duplicata">1</td>
+                        
+                        
+                        <td class="duplicata">220.0</td>
+                        
+                        
+                        <td class="duplicata">220.0</td>
+                        
+                        
+                        <td class="duplicata">Ana Silva</td>
+                        
+                        
+                        <td class="duplicata">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>9</td>
+                        
+                        
+                        <td class="">10</td>
+                        
+                        
+                        <td class="">2024-01-14</td>
+                        
+                        
+                        <td class="">Impressora</td>
+                        
+                        
+                        <td class="">Eletrônicos</td>
+                        
+                        
+                        <td class="">1</td>
+                        
+                        
+                        <td class="outlier">750.0</td>
+                        
+                        
+                        <td class="">750.0</td>
+                        
+                        
+                        <td class="">Pedro Lima</td>
+                        
+                        
+                        <td class="">Nordeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>10</td>
+                        
+                        
+                        <td class="">11</td>
+                        
+                        
+                        <td class="">2024-01-15</td>
+                        
+                        
+                        <td class="">Cartucho</td>
+                        
+                        
+                        <td class="">Acessórios</td>
+                        
+                        
+                        <td class="tipo_misto">dez</td>
+                        
+                        
+                        <td class="">25.0</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">João Alves</td>
+                        
+                        
+                        <td class="">Centro-Oeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>11</td>
+                        
+                        
+                        <td class="">12</td>
+                        
+                        
+                        <td class="">2024-01-16</td>
+                        
+                        
+                        <td class="">Cabo USB</td>
+                        
+                        
+                        <td class="">Acessórios</td>
+                        
+                        
+                        <td class="">10</td>
+                        
+                        
+                        <td class="">15.0</td>
+                        
+                        
+                        <td class="">150.0</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">Sul</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>12</td>
+                        
+                        
+                        <td class="">13</td>
+                        
+                        
+                        <td class="">2024-01-17</td>
+                        
+                        
+                        <td class="">HD Externo</td>
+                        
+                        
+                        <td class="">Armazenamento</td>
+                        
+                        
+                        <td class="">2</td>
+                        
+                        
+                        <td class="">280.0</td>
+                        
+                        
+                        <td class="">560.0</td>
+                        
+                        
+                        <td class="">Ana Silva</td>
+                        
+                        
+                        <td class="">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>13</td>
+                        
+                        
+                        <td class="">14</td>
+                        
+                        
+                        <td class="">2024-01-18</td>
+                        
+                        
+                        <td class="">Roteador</td>
+                        
+                        
+                        <td class="">Rede</td>
+                        
+                        
+                        <td class="">1</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">Maria Costa</td>
+                        
+                        
+                        <td class="">Norte</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>14</td>
+                        
+                        
+                        <td class="">15</td>
+                        
+                        
+                        <td class="">2024-01-19</td>
+                        
+                        
+                        <td class="">Switch</td>
+                        
+                        
+                        <td class="">Rede</td>
+                        
+                        
+                        <td class="">2</td>
+                        
+                        
+                        <td class="">190.0</td>
+                        
+                        
+                        <td class="">380.0</td>
+                        
+                        
+                        <td class="">Carlos Santos</td>
+                        
+                        
+                        <td class="">Sul</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>15</td>
+                        
+                        
+                        <td class="duplicata">7</td>
+                        
+                        
+                        <td class="duplicata">2024-01-11</td>
+                        
+                        
+                        <td class="duplicata">Monitor</td>
+                        
+                        
+                        <td class="duplicata">Eletrônicos</td>
+                        
+                        
+                        <td class="duplicata">1</td>
+                        
+                        
+                        <td class="outlier">9999.99</td>
+                        
+                        
+                        <td class="outlier">9999.99</td>
+                        
+                        
+                        <td class="duplicata">Ana Silva</td>
+                        
+                        
+                        <td class="duplicata">Sudeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>16</td>
+                        
+                        
+                        <td class="">17</td>
+                        
+                        
+                        <td class="">2024-01-21</td>
+                        
+                        
+                        <td class="">Caneta</td>
+                        
+                        
+                        <td class="">Papelaria</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">3.5</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">Pedro Lima</td>
+                        
+                        
+                        <td class="">Nordeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>17</td>
+                        
+                        
+                        <td class="">18</td>
+                        
+                        
+                        <td class="">2024-01-22</td>
+                        
+                        
+                        <td class="">Papel A4</td>
+                        
+                        
+                        <td class="">Papelaria</td>
+                        
+                        
+                        <td class="">5</td>
+                        
+                        
+                        <td class="">28.0</td>
+                        
+                        
+                        <td class="">140.0</td>
+                        
+                        
+                        <td class="">João Alves</td>
+                        
+                        
+                        <td class="">Centro-Oeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>18</td>
+                        
+                        
+                        <td class="">19</td>
+                        
+                        
+                        <td class="">2024-01-23</td>
+                        
+                        
+                        <td class="">Grampeador</td>
+                        
+                        
+                        <td class="">Papelaria</td>
+                        
+                        
+                        <td class="">2</td>
+                        
+                        
+                        <td class="">45.0</td>
+                        
+                        
+                        <td class="">90.0</td>
+                        
+                        
+                        <td class="nulo"><em style="color:#bbb">—</em></td>
+                        
+                        
+                        <td class="">Nordeste</td>
+                        
+                    </tr>
+                    
+                    <tr>
+                        <td>19</td>
+                        
+                        
+                        <td class="">20</td>
+                        
+                        
+                        <td class="">2024-01-24</td>
+                        
+                        
+                        <td class="">Tesoura</td>
+                        
+                        
+                        <td class="">Papelaria</td>
+                        
+                        
+                        <td class="">3</td>
+                        
+                        
+                        <td class="">12.0</td>
+                        
+                        
+                        <td class="">36.0</td>
+                        
+                        
+                        <td class="">Maria Costa</td>
+                        
+                        
+                        <td class="">Norte</td>
+                        
+                    </tr>
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Gerado por <strong>data-quality-checker</strong> &nbsp;&bull;&nbsp; 27/05/2026 19:37:31
+</footer>
+
+</body>
+</html>

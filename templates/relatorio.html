@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Qualidade — {{ arquivo }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #333; line-height: 1.5; }
+
+        header { background: #1e3a5f; color: white; padding: 24px 32px; }
+        header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+        header p { opacity: 0.75; font-size: 0.88rem; }
+
+        .container { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
+
+        /* Cards de resumo */
+        .cards { display: flex; gap: 14px; margin-bottom: 28px; flex-wrap: wrap; }
+        .card {
+            background: white; border-radius: 8px; padding: 18px 22px;
+            flex: 1; min-width: 140px; text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.07); border-top: 4px solid #ccc;
+        }
+        .card.azul   { border-color: #1e3a5f; }
+        .card.vermelho { border-color: #e74c3c; }
+        .card.laranja  { border-color: #e67e22; }
+        .card.roxo     { border-color: #8e44ad; }
+        .card.amarelo  { border-color: #f39c12; }
+        .card .numero { display: block; font-size: 2rem; font-weight: 700; color: #1e3a5f; }
+        .card .label  { font-size: 0.8rem; color: #777; margin-top: 4px; display: block; }
+
+        /* Seções */
+        .secao {
+            background: white; border-radius: 8px; padding: 22px 24px;
+            margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+        }
+        .secao h2 { font-size: 1rem; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; color: #1e3a5f; }
+
+        .badge {
+            display: inline-block; border-radius: 12px;
+            padding: 2px 10px; font-size: 0.75rem; font-weight: 600; color: white;
+        }
+        .badge-vermelho { background: #e74c3c; }
+        .badge-laranja  { background: #e67e22; }
+        .badge-roxo     { background: #8e44ad; }
+        .badge-amarelo  { background: #c9900d; }
+        .badge-cinza    { background: #95a5a6; }
+
+        /* Lista de problemas */
+        .lista-problemas { list-style: none; }
+        .lista-problemas li {
+            padding: 9px 14px; border-left: 4px solid #ccc; margin-bottom: 8px;
+            background: #fafafa; border-radius: 0 6px 6px 0; font-size: 0.88rem;
+        }
+        .lista-problemas li.nulo      { border-color: #e74c3c; background: #fff8f8; }
+        .lista-problemas li.outlier   { border-color: #e67e22; background: #fffaf5; }
+        .lista-problemas li.duplicata { border-color: #8e44ad; background: #fdf8ff; }
+        .lista-problemas li.tipo_misto { border-color: #f39c12; background: #fffdf0; }
+        .lista-problemas li strong { font-weight: 600; }
+
+        .sem-problemas { color: #27ae60; font-size: 0.88rem; font-style: italic; }
+
+        /* Tabela */
+        .tabela-wrapper { overflow-x: auto; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        th {
+            background: #1e3a5f; color: white; padding: 10px 14px;
+            text-align: left; white-space: nowrap; position: sticky; top: 0;
+        }
+        td { padding: 8px 14px; border-bottom: 1px solid #eee; white-space: nowrap; }
+        tr:nth-child(even) td { background: #fafbfd; }
+        tr:hover td { background: #eef2ff !important; }
+
+        td.nulo      { background: #fde8e8 !important; color: #c0392b; font-style: italic; }
+        td.outlier   { background: #fdebd0 !important; color: #a04000; font-weight: 700; }
+        td.duplicata { background: #f3e8fd !important; color: #6c3483; }
+        td.tipo_misto { background: #fef9e7 !important; color: #7d6608; font-weight: 700; }
+
+        /* Legenda */
+        .legenda { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.82rem; }
+        .legenda-item { display: flex; align-items: center; gap: 6px; }
+        .legenda-cor {
+            width: 14px; height: 14px; border-radius: 3px;
+            display: inline-block; border: 1px solid rgba(0,0,0,0.15);
+        }
+
+        footer { text-align: center; padding: 20px; color: #aaa; font-size: 0.78rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Relatório de Qualidade de Dados</h1>
+    <p>Arquivo: <strong>{{ arquivo }}</strong> &nbsp;&bull;&nbsp; Análise: {{ data_analise }}</p>
+</header>
+
+<div class="container">
+
+    <!-- Cards de resumo -->
+    <div class="cards">
+        <div class="card azul">
+            <span class="numero">{{ total_linhas }}</span>
+            <span class="label">Linhas analisadas</span>
+        </div>
+        <div class="card azul">
+            <span class="numero">{{ total_colunas }}</span>
+            <span class="label">Colunas</span>
+        </div>
+        <div class="card vermelho">
+            <span class="numero">{{ resultados.nulos.values() | sum }}</span>
+            <span class="label">Células nulas</span>
+        </div>
+        <div class="card laranja">
+            <span class="numero">{{ resultados.outliers | length }}</span>
+            <span class="label">Colunas com outliers</span>
+        </div>
+        <div class="card roxo">
+            <span class="numero">{{ resultados.duplicatas.total }}</span>
+            <span class="label">Linhas duplicadas</span>
+        </div>
+        <div class="card amarelo">
+            <span class="numero">{{ resultados.tipos_misturados | length }}</span>
+            <span class="label">Tipos misturados</span>
+        </div>
+    </div>
+
+    <!-- Nulos -->
+    <div class="secao">
+        <h2>
+            Valores Nulos
+            <span class="badge {% if resultados.nulos %}badge-vermelho{% else %}badge-cinza{% endif %}">
+                {{ resultados.nulos | length }} coluna(s)
+            </span>
+        </h2>
+        {% if resultados.nulos %}
+        <ul class="lista-problemas">
+            {% for coluna, qtd in resultados.nulos.items() %}
+            <li class="nulo">
+                <strong>{{ coluna }}</strong>: {{ qtd }} valor(es) nulo(s)
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="sem-problemas">Nenhum valor nulo encontrado.</p>
+        {% endif %}
+    </div>
+
+    <!-- Outliers -->
+    <div class="secao">
+        <h2>
+            Outliers — Método IQR (1.5×)
+            <span class="badge {% if resultados.outliers %}badge-laranja{% else %}badge-cinza{% endif %}">
+                {{ resultados.outliers | length }} coluna(s)
+            </span>
+        </h2>
+        {% if resultados.outliers %}
+        <ul class="lista-problemas">
+            {% for coluna, info in resultados.outliers.items() %}
+            <li class="outlier">
+                <strong>{{ coluna }}</strong>: {{ info.total }} outlier(s)
+                &nbsp;&bull;&nbsp; Faixa esperada: [{{ info.limite_inferior }}, {{ info.limite_superior }}]
+                &nbsp;&bull;&nbsp; Valores encontrados: {{ info.valores | join(', ') }}
+                &nbsp;&bull;&nbsp; Linhas (índice): {{ info.indices | join(', ') }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="sem-problemas">Nenhum outlier detectado.</p>
+        {% endif %}
+    </div>
+
+    <!-- Duplicatas -->
+    <div class="secao">
+        <h2>
+            Linhas Duplicadas
+            <span class="badge {% if resultados.duplicatas.total > 0 %}badge-roxo{% else %}badge-cinza{% endif %}">
+                {{ resultados.duplicatas.total }} linha(s)
+            </span>
+        </h2>
+        {% if resultados.duplicatas.total > 0 %}
+        <ul class="lista-problemas">
+            <li class="duplicata">
+                <strong>{{ resultados.duplicatas.total }}</strong> linhas duplicadas encontradas
+                &nbsp;&bull;&nbsp; Índices: {{ resultados.duplicatas.indices | join(', ') }}
+            </li>
+        </ul>
+        {% else %}
+        <p class="sem-problemas">Nenhuma linha duplicada encontrada.</p>
+        {% endif %}
+    </div>
+
+    <!-- Tipos misturados -->
+    <div class="secao">
+        <h2>
+            Tipos Misturados
+            <span class="badge {% if resultados.tipos_misturados %}badge-amarelo{% else %}badge-cinza{% endif %}">
+                {{ resultados.tipos_misturados | length }} coluna(s)
+            </span>
+        </h2>
+        {% if resultados.tipos_misturados %}
+        <ul class="lista-problemas">
+            {% for coluna, info in resultados.tipos_misturados.items() %}
+            <li class="tipo_misto">
+                <strong>{{ coluna }}</strong>: {{ info.total }} valor(es) não numérico(s)
+                &nbsp;&bull;&nbsp; Valores: {{ info.valores | join(', ') }}
+                &nbsp;&bull;&nbsp; Linhas (índice): {{ info.indices | join(', ') }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="sem-problemas">Nenhum tipo misturado encontrado.</p>
+        {% endif %}
+    </div>
+
+    <!-- Tabela de dados -->
+    <div class="secao">
+        <h2>Visualização dos Dados</h2>
+        <div class="legenda">
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fde8e8"></span> Valor nulo
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fdebd0"></span> Outlier
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#f3e8fd"></span> Duplicata
+            </span>
+            <span class="legenda-item">
+                <span class="legenda-cor" style="background:#fef9e7"></span> Tipo misturado
+            </span>
+        </div>
+        <div class="tabela-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        {% for col in colunas %}<th>{{ col }}</th>{% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for idx, row in linhas %}
+                    <tr>
+                        <td>{{ idx }}</td>
+                        {% for col in colunas %}
+                        {% set classe = celulas.get(idx, {}).get(col, '') %}
+                        <td class="{{ classe }}">
+                            {%- if row[col] == '' -%}
+                                <em style="color:#bbb">—</em>
+                            {%- else -%}
+                                {{ row[col] }}
+                            {%- endif -%}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Gerado por <strong>data-quality-checker</strong> &nbsp;&bull;&nbsp; {{ data_analise }}
+</footer>
+
+</body>
+</html>

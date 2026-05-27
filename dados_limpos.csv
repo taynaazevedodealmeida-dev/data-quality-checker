@@ -1,0 +1,17 @@
+﻿id,data,produto,categoria,quantidade,preco_unitario,total,vendedor,regiao
+1,2024-01-05,Mouse,Periféricos,3,85.0,255.0,Ana Silva,Sudeste
+2,2024-01-06,Teclado,Periféricos,2,150.0,300.0,Carlos Santos,Sul
+3,2024-01-07,Headset,Periféricos,1,220.0,220.0,Ana Silva,Sudeste
+4,2024-01-08,Webcam,Periféricos,4,120.0,480.0,Maria Costa,Norte
+5,2024-01-09,Mouse Pad,Acessórios,5,35.0,175.0,Pedro Lima,Nordeste
+6,2024-01-10,Pen Drive,Acessórios,,25.0,,Carlos Santos,Sul
+8,2024-01-12,SSD 480GB,Armazenamento,3,180.0,540.0,Maria Costa,Norte
+11,2024-01-15,Cartucho,Acessórios,dez,25.0,,João Alves,Centro-Oeste
+12,2024-01-16,Cabo USB,Acessórios,10,15.0,150.0,,Sul
+13,2024-01-17,HD Externo,Armazenamento,2,280.0,560.0,Ana Silva,Sudeste
+14,2024-01-18,Roteador,Rede,1,,,Maria Costa,Norte
+15,2024-01-19,Switch,Rede,2,190.0,380.0,Carlos Santos,Sul
+17,2024-01-21,Caneta,Papelaria,,3.5,,Pedro Lima,Nordeste
+18,2024-01-22,Papel A4,Papelaria,5,28.0,140.0,João Alves,Centro-Oeste
+19,2024-01-23,Grampeador,Papelaria,2,45.0,90.0,,Nordeste
+20,2024-01-24,Tesoura,Papelaria,3,12.0,36.0,Maria Costa,Norte
